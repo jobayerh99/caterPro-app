@@ -10,15 +10,3 @@ export const getSession = async () => {
 
     return session;
 };
-
-export const getUsers = async () => {
-    const users = await auth.api.listUsers({
-        query: {
-            sortBy: "name",
-            sortDirection: "desc",
-        },
-        headers: await headers(),
-    });
-
-    return users;
-};

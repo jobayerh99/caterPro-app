@@ -1,7 +1,10 @@
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-const client = new MongoClient("mongodb://localhost:27017/database");
+// Prefer the env-configured URI; fall back to local MongoDB for development.
+const client = new MongoClient(
+    process.env.BETTER_AUTH_DB_URI || "mongodb://localhost:27017/caterProdb"
+);
 const db = client.db('caterProdb');
 
 export const auth = betterAuth({

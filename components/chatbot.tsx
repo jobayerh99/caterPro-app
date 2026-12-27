@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export default function Chatbot() {
     const [isOpen, setIsOpen] = useState(false);
@@ -12,14 +14,14 @@ export default function Chatbot() {
         },
     ]);
 
-    const messagesEndRef = useRef(null);
+    const messagesEndRef = useRef<HTMLDivElement>(null);
 
     // নতুন message এলে chat window-এর সর্বশেষ message-এ scroll করবে
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, isLoading]);
 
-    const handleSubmit = async (event) => {
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const text = input.trim();
 

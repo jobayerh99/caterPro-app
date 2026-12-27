@@ -25,9 +25,16 @@ export async function POST() {
         });
         return NextResponse.redirect(session.url as string, 303)
     } catch (err) {
+        // Narrow the unknown catch value before reading Stripe error fields.
+        const message = err instanceof Error ? err.message : 'Unexpected error'
+        const statusCode =
+            err && typeof err === 'object' && 'statusCode' in err &&
+            typeof err.statusCode === 'number'
+                ? err.statusCode
+                : 500
         return NextResponse.json(
-            { error: err.message },
-            { status: err.statusCode || 500 }
+            { error: message },
+            { status: statusCode }
         )
     }
 }
