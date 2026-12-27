@@ -38,6 +38,15 @@ export const auth = betterAuth({
                 defaultValue: "customer",
                 input: false,
             },
+            // Profile fields (Phase 7) — edited only through the backend
+            // profile API's field whitelist (PATCH /users/me/profile);
+            // input:false keeps them out of the public sign-up contract.
+            phoneNumber: { type: "string", required: false, input: false },
+            address: { type: "string", required: false, input: false },
+            businessName: { type: "string", required: false, input: false },
+            businessDescription: { type: "string", required: false, input: false },
+            businessAddress: { type: "string", required: false, input: false },
+            businessImage: { type: "string", required: false, input: false },
         },
     },
     session: {

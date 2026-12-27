@@ -1,14 +1,14 @@
 export type UserRole = "customer" | "manager" | "admin";
 
-/** Role-specific dashboard path (existing placeholder routes until Phase 7/8). */
+/** Role-specific dashboard path (Phase 7 customer/manager routes). */
 export function dashboardForRole(role: string | null | undefined): string {
     switch (role) {
         case "manager":
-            return "/dashboard/manager-dashboard";
+            return "/dashboard/manager";
         case "admin":
             return "/dashboard/admin-dashboard";
         default:
-            return "/dashboard/customer-dashboard";
+            return "/dashboard/customer";
     }
 }
 

@@ -14,8 +14,11 @@ export const createBooking = (payload: CreateBookingPayload) =>
         body: JSON.stringify(payload),
     });
 
-export const getMyBookings = (page = 1, limit = 20) =>
-    apiRequest<BookingListResponse>(`/bookings/my?page=${page}&limit=${limit}`);
+export const getMyBookings = (status?: BookingStatus, page = 1, limit = 20) => {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (status) params.set("status", status);
+    return apiRequest<BookingListResponse>(`/bookings/my?${params.toString()}`);
+};
 
 export const getBookingById = (id: string) =>
     apiRequest<Booking>(`/bookings/${id}`);
