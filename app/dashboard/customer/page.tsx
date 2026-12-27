@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getCustomerDashboard } from "@/lib/api/dashboard";
+import { getMyPayments } from "@/lib/api/payment";
 import type { CustomerDashboardStats } from "@/lib/type/dashboard";
+import type { PaymentRecord } from "@/lib/type/payment";
 import { StatCard, StatGrid } from "@/components/dashboard/stat-card";
 import { BookingStatusBadge, PaymentStatusBadge } from "@/components/bookings/status-badge";
 import { Button } from "@/components/ui/button";
@@ -20,13 +22,19 @@ function formatDate(value: string) {
 
 export default function CustomerOverviewPage() {
     const [stats, setStats] = useState<CustomerDashboardStats | null>(null);
+    const [payments, setPayments] = useState<PaymentRecord[]>([]);
     const [error, setError] = useState("");
 
     useEffect(() => {
         let cancelled = false;
-        getCustomerDashboard()
-            .then((data) => {
-                if (!cancelled) setStats(data);
+        Promise.all([
+            getCustomerDashboard(),
+            getMyPayments({ limit: 10 }).catch(() => ({ data: [] as PaymentRecord[] })),
+        ])
+            .then(([dashboard, paymentRes]) => {
+                if (cancelled) return;
+                setStats(dashboard);
+                setPayments(paymentRes.data);
             })
             .catch((err) => {
                 if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load dashboard.");
@@ -91,9 +99,55 @@ export default function CustomerOverviewPage() {
                                 </div>
                                 <Link href={`/dashboard/customer/bookings/${booking._id}`}>
                                     <Button variant="outline" size="sm">
-                                        Details
+                                        {booking.status === "completed" && booking.paymentStatus !== "paid"
+                                            ? "View & Pay"
+                                            : "Details"}
                                     </Button>
                                 </Link>
+                            </div>
+                        ))
+                    )}
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Payment history</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-3">
+                    {payments.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            No payment transactions recorded yet. Completed events can be paid from booking details.
+                        </p>
+                    ) : (
+                        payments.map((payment) => (
+                            <div
+                                key={payment._id}
+                                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4 text-sm"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate font-semibold">
+                                        {payment.booking?.packageName ?? "Catering Payment"}
+                                    </p>
+                                    <p className="font-mono text-xs text-muted-foreground">
+                                        TX: {payment._id}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {payment.paymentMethod || "card"} ·{" "}
+                                        {formatDate(payment.paidAt || payment.createdAt)}
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <span className="font-heading text-base font-semibold">
+                                        ${payment.amount.toLocaleString()} {payment.currency}
+                                    </span>
+                                    <PaymentStatusBadge status={payment.paymentStatus} />
+                                    <Link href={`/dashboard/customer/bookings/${payment.bookingId}`}>
+                                        <Button variant="outline" size="sm">
+                                            Booking
+                                        </Button>
+                                    </Link>
+                                </div>
                             </div>
                         ))
                     )}

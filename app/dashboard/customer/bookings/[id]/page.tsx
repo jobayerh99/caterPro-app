@@ -4,8 +4,10 @@ import { use, useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { cancelBooking, getBookingById } from "@/lib/api/booking";
+import { createCheckoutSession, getBookingPaymentStatus } from "@/lib/api/payment";
 import type { Booking } from "@/lib/type/booking";
 import { BOOKING_STATUS_LABELS } from "@/lib/type/booking";
+import type { PaymentRecord } from "@/lib/type/payment";
 import { Container } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,20 +27,36 @@ export default function CustomerBookingDetailsPage({ params }: { params: Promise
     const { id } = use(params);
     const router = useRouter();
     const [booking, setBooking] = useState<Booking | null>(null);
+    const [payment, setPayment] = useState<PaymentRecord | null>(null);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
     const [isCancelOpen, setIsCancelOpen] = useState(false);
     const [isCancelling, setIsCancelling] = useState(false);
+    const [isStartingPayment, setIsStartingPayment] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
-        getBookingById(id)
-            .then((data) => {
-                if (!cancelled) setBooking(data);
-            })
-            .catch((err) => {
+        (async () => {
+            try {
+                const [bookingData, statusData] = await Promise.all([
+                    getBookingById(id),
+                    getBookingPaymentStatus(id).catch(() => null),
+                ]);
+                if (cancelled) return;
+                if (statusData?.booking) {
+                    setBooking({
+                        ...bookingData,
+                        status: statusData.booking.status,
+                        paymentStatus: statusData.booking.paymentStatus,
+                    });
+                    setPayment(statusData.payment);
+                } else {
+                    setBooking(bookingData);
+                }
+            } catch (err) {
                 if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load booking.");
-            });
+            }
+        })();
         return () => {
             cancelled = true;
         };
@@ -59,6 +77,24 @@ export default function CustomerBookingDetailsPage({ params }: { params: Promise
             setIsCancelling(false);
         }
     }
+
+    async function handlePayNow() {
+        if (!booking || isStartingPayment) return;
+        setIsStartingPayment(true);
+        setError("");
+        try {
+            const session = await createCheckoutSession(booking._id);
+            if (!session.url) {
+                throw new Error("Stripe Checkout URL was not returned.");
+            }
+            window.location.assign(session.url);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Unable to start Stripe Checkout.");
+            setIsStartingPayment(false);
+        }
+    }
+
+    const canPay = booking?.status === "completed" && booking?.paymentStatus !== "paid";
 
     return (
         <main className="py-10">
@@ -123,7 +159,7 @@ export default function CustomerBookingDetailsPage({ params }: { params: Promise
                                 <p><span className="text-muted-foreground">Location:</span> {booking.eventLocation}</p>
                                 <p><span className="text-muted-foreground">Guests:</span> {booking.guestCount}</p>
                                 <p><span className="text-muted-foreground">Price per person:</span> ${booking.pricePerPerson}</p>
-                                <p><span className="text-muted-foreground">Total amount:</span> <strong>${booking.totalAmount}</strong> {booking.currency}</p>
+                                <p><span className="text-muted-foreground">Total amount:</span> <strong>${booking.totalAmount.toLocaleString()}</strong> {booking.currency}</p>
                                 <p className="sm:col-span-2">
                                     <span className="text-muted-foreground">Special instructions:</span>{" "}
                                     {booking.specialInstructions || "None"}
@@ -145,13 +181,61 @@ export default function CustomerBookingDetailsPage({ params }: { params: Promise
                             </CardContent>
                         </Card>
 
-                        {booking.status === "completed" && booking.paymentStatus === "pending" && (
+                        {canPay && (
                             <Card className="border-accent bg-accent/10 shadow-none">
-                                <CardContent className="p-6">
-                                    <p className="font-semibold">Event completed — payment pending</p>
-                                    <p className="mt-1 text-sm text-muted-foreground">
-                                        Secure online payment for the full amount (${booking.totalAmount}) will be
-                                        available here in the payment phase. No action is needed from you yet.
+                                <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
+                                    <div>
+                                        <p className="font-heading text-lg font-semibold">
+                                            Event completed — ready for payment
+                                        </p>
+                                        <p className="mt-1 text-sm text-muted-foreground">
+                                            Pay the full booking amount of{" "}
+                                            <strong>
+                                                ${booking.totalAmount.toLocaleString()} {booking.currency}
+                                            </strong>{" "}
+                                            securely via Stripe Checkout.
+                                        </p>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        size="lg"
+                                        disabled={isStartingPayment}
+                                        onClick={handlePayNow}
+                                    >
+                                        {isStartingPayment ? "Redirecting to Stripe..." : "Pay Now"}
+                                    </Button>
+                                </CardContent>
+                            </Card>
+                        )}
+
+                        {booking.paymentStatus === "paid" && (
+                            <Card className="border-primary/30 bg-secondary/40 shadow-none">
+                                <CardHeader>
+                                    <CardTitle>Verified Payment Receipt</CardTitle>
+                                </CardHeader>
+                                <CardContent className="grid gap-2 text-sm sm:grid-cols-2">
+                                    <p>
+                                        <span className="text-muted-foreground">Transaction ID:</span>{" "}
+                                        <span className="font-mono text-xs">{payment?._id ?? "Recorded"}</span>
+                                    </p>
+                                    <p>
+                                        <span className="text-muted-foreground">Amount paid:</span>{" "}
+                                        <strong>
+                                            ${(payment?.amount ?? booking.totalAmount).toLocaleString()}{" "}
+                                            {payment?.currency ?? booking.currency}
+                                        </strong>
+                                    </p>
+                                    <p>
+                                        <span className="text-muted-foreground">Payment method:</span>{" "}
+                                        {payment?.paymentMethod || "card"}
+                                    </p>
+                                    <p>
+                                        <span className="text-muted-foreground">Payment date:</span>{" "}
+                                        {payment?.paidAt
+                                            ? formatDate(payment.paidAt)
+                                            : payment?.createdAt
+                                              ? formatDate(payment.createdAt)
+                                              : "Verified"}
                                     </p>
                                 </CardContent>
                             </Card>

@@ -1,5 +1,6 @@
 import type { Booking, BookingStatus, PaymentStatus } from "@/lib/type/booking";
 import type { CateringPackage } from "@/lib/type/package";
+import type { PaymentRecord } from "@/lib/type/payment";
 
 export interface MonthlyPoint {
     month: string;
@@ -60,22 +61,7 @@ export interface AdminBookingsParams {
     limit?: number;
 }
 
-export interface Transaction {
-    _id: string;
-    bookingId: string;
-    customerId: string;
-    managerId: string;
-    amount: number;
-    currency: string;
-    paymentStatus: PaymentStatus;
-    paymentMethod?: string;
-    stripeCheckoutSessionId?: string;
-    stripePaymentIntentId?: string;
-    createdAt: string;
-    updatedAt?: string;
-    customer?: { name: string; email?: string } | null;
-    manager?: { name: string } | null;
-}
+export type Transaction = PaymentRecord;
 
 export interface PaginatedResponse<T> {
     data: T[];

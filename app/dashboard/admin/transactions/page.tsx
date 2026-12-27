@@ -105,7 +105,7 @@ export default function AdminTransactionsPage() {
                 <div>
                     <h2 className="font-heading text-2xl font-semibold">Transactions</h2>
                     <p className="text-sm text-muted-foreground">
-                        Read-only ledger of verified payment records. Stripe checkout integration activates in Phase 9.
+                        Read-only ledger of Stripe payment records across all platform bookings.
                     </p>
                 </div>
                 {hasFilters && (
@@ -180,7 +180,7 @@ export default function AdminTransactionsPage() {
                     description={
                         hasFilters
                             ? "Try adjusting or clearing your filters."
-                            : "Verified Stripe payment records will appear here automatically once Phase 9 checkout is active."
+                            : "Payment records will appear here once customers initiate Stripe Checkout on completed bookings."
                     }
                 />
             ) : (
@@ -222,7 +222,7 @@ export default function AdminTransactionsPage() {
                                                 <PaymentStatusBadge status={tx.paymentStatus} />
                                             </td>
                                             <td className="px-4 py-3 text-xs text-muted-foreground">
-                                                {new Date(tx.createdAt).toLocaleDateString()}
+                                                {new Date(tx.paidAt || tx.createdAt).toLocaleDateString()}
                                             </td>
                                             <td className="px-4 py-3 text-right">
                                                 <Button type="button" variant="outline" size="sm" onClick={() => handleOpenDetails(tx)}>
@@ -247,7 +247,7 @@ export default function AdminTransactionsPage() {
                                                 ${tx.amount.toLocaleString()} {tx.currency}
                                             </p>
                                             <p className="text-xs text-muted-foreground">
-                                                {new Date(tx.createdAt).toLocaleDateString()} · {tx.paymentMethod || "—"}
+                                                {new Date(tx.paidAt || tx.createdAt).toLocaleDateString()} · {tx.paymentMethod || "—"}
                                             </p>
                                         </div>
                                         <PaymentStatusBadge status={tx.paymentStatus} />
@@ -336,8 +336,8 @@ export default function AdminTransactionsPage() {
                                     <dd className="truncate font-mono text-xs">{selectedTx.stripePaymentIntentId || "—"}</dd>
                                 </div>
                                 <div className="flex justify-between gap-2">
-                                    <dt className="text-muted-foreground">Created</dt>
-                                    <dd>{new Date(selectedTx.createdAt).toLocaleString()}</dd>
+                                    <dt className="text-muted-foreground">Payment date</dt>
+                                    <dd>{new Date(selectedTx.paidAt || selectedTx.createdAt).toLocaleString()}</dd>
                                 </div>
                                 {isLoadingDetail && <p className="text-xs text-muted-foreground">Refreshing record...</p>}
                             </dl>
