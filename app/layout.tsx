@@ -1,11 +1,15 @@
-import { Geist, Geist_Mono } from "next/font/google"
+import { DM_Sans, Geist_Mono, Playfair_Display } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
 import Chatbot from "@/components/chatbot";
+import { Navbar } from "@/components/layout/navbar";
+import { Footer } from "@/components/layout/footer";
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-sans' })
+const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-sans', weight: ['400', '500', '600', '700'] })
+
+const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-heading', weight: ['500', '600', '700'] })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -21,11 +25,13 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
+      className={cn("antialiased", fontMono.variable, "font-sans", dmSans.variable, playfair.variable)}
     >
-      <body>
+      <body className="flex min-h-svh flex-col bg-background font-sans text-foreground">
         <ThemeProvider>
-          {children}
+          <Navbar />
+          <div className="flex flex-1 flex-col">{children}</div>
+          <Footer />
           <Chatbot />
         </ThemeProvider>
       </body>

@@ -72,9 +72,9 @@ function SignUpForm() {
         "rounded-lg border bg-background px-3 py-2 font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
     return (
-        <div className="flex w-full max-w-sm flex-col gap-4">
+        <div className="flex w-full max-w-md flex-col gap-4 rounded-3xl border border-border bg-card p-8 shadow-md">
             <div className="flex flex-col gap-1">
-                <h1 className="text-2xl font-semibold">Create your account</h1>
+                <h1 className="font-heading text-3xl font-semibold">Create your account</h1>
                 <p className="text-sm text-muted-foreground">Register as a CaterPro customer.</p>
             </div>
 
@@ -162,7 +162,7 @@ function SignUpForm() {
 
 export default function SignUpPage() {
     return (
-        <main className="flex min-h-svh items-center justify-center p-6">
+        <main className="flex flex-1 items-center justify-center p-6 py-16">
             <Suspense fallback={<p className="text-sm text-muted-foreground">Loading...</p>}>
                 <SignUpForm />
             </Suspense>

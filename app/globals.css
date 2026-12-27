@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
+    --font-heading: var(--font-heading);
     --font-sans: var(--font-sans);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -48,24 +48,30 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    /* CaterPro brand tokens — Luxury Editorial + Modern Minimal (Phase 3) */
+    --brand-ivory: #F8F5EF;
+    --brand-emerald: #123C35;
+    --brand-gold: #D6B77A;
+    --brand-charcoal: #252824;
+    --brand-sand: #EDE9E0;
+    --background: #F8F5EF;
+    --foreground: #252824;
+    --card: #FFFFFF;
+    --card-foreground: #252824;
+    --popover: #FFFFFF;
+    --popover-foreground: #252824;
+    --primary: #123C35;
+    --primary-foreground: #F8F5EF;
+    --secondary: #EDE9E0;
+    --secondary-foreground: #252824;
+    --muted: #EDE9E0;
+    --muted-foreground: #6B6F66;
+    --accent: #D6B77A;
+    --accent-foreground: #252824;
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    --border: #E0DAC9;
+    --input: #E0DAC9;
+    --ring: #D6B77A;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -83,20 +89,21 @@
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    /* Dark mode stays on-brand: deep emerald surfaces, champagne-gold primary */
+    --background: #0E2420;
+    --foreground: #F8F5EF;
+    --card: #14332D;
+    --card-foreground: #F8F5EF;
+    --popover: #14332D;
+    --popover-foreground: #F8F5EF;
+    --primary: #D6B77A;
+    --primary-foreground: #252824;
+    --secondary: #1C443C;
+    --secondary-foreground: #F8F5EF;
+    --muted: #1C443C;
+    --muted-foreground: #B9BDB0;
+    --accent: #D6B77A;
+    --accent-foreground: #252824;
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
@@ -125,5 +132,26 @@
     }
   html {
     @apply font-sans;
+    }
+}
+
+/* Subtle entrance motion (Phase 3) — disabled for reduced-motion users */
+@keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-up {
+    animation: fade-up 0.7s ease-out both;
+}
+
+.animate-fade-up-delayed {
+    animation: fade-up 0.7s ease-out 0.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-fade-up,
+    .animate-fade-up-delayed {
+        animation: none;
     }
 }

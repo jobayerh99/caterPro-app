@@ -61,9 +61,9 @@ function SignInForm() {
     }
 
     return (
-        <div className="flex w-full max-w-sm flex-col gap-4">
+        <div className="flex w-full max-w-md flex-col gap-4 rounded-3xl border border-border bg-card p-8 shadow-md">
             <div className="flex flex-col gap-1">
-                <h1 className="text-2xl font-semibold">Welcome back</h1>
+                <h1 className="font-heading text-3xl font-semibold">Welcome back</h1>
                 <p className="text-sm text-muted-foreground">Sign in to your CaterPro account.</p>
             </div>
 
@@ -121,7 +121,7 @@ function SignInForm() {
 
 export default function SignInPage() {
     return (
-        <main className="flex min-h-svh items-center justify-center p-6">
+        <main className="flex flex-1 items-center justify-center p-6 py-16">
             <Suspense fallback={<p className="text-sm text-muted-foreground">Loading...</p>}>
                 <SignInForm />
             </Suspense>
