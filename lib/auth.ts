@@ -47,6 +47,9 @@ export const auth = betterAuth({
             businessDescription: { type: "string", required: false, input: false },
             businessAddress: { type: "string", required: false, input: false },
             businessImage: { type: "string", required: false, input: false },
+            // Account activation (Phase 8): managed only by Admins through
+            // PATCH /users/:id/status. Missing on legacy records = active.
+            isActive: { type: "boolean", required: false, defaultValue: true, input: false },
         },
     },
     session: {

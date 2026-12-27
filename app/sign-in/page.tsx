@@ -26,7 +26,7 @@ function SignInForm() {
 
     async function redirectAfterAuth() {
         const { data } = await authClient.getSession();
-        router.push(callbackURL ?? dashboardForRole(data?.user.role));
+        router.push('/');
         router.refresh();
     }
 

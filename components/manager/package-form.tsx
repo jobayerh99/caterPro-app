@@ -18,9 +18,16 @@ const emptyMenuItem = (): MenuItem => ({ name: "", image: "", description: "", f
 
 interface PackageFormProps {
     initialPackage?: CateringPackage;
+    /** Optional override for admin moderation edits; defaults to manager CRUD. */
+    onSave?: (payload: PackagePayload) => Promise<unknown>;
+    redirectTo?: string;
 }
 
-export function PackageForm({ initialPackage }: PackageFormProps) {
+export function PackageForm({
+    initialPackage,
+    onSave,
+    redirectTo = "/dashboard/manager/packages",
+}: PackageFormProps) {
     const router = useRouter();
     const isEdit = Boolean(initialPackage);
 
@@ -120,12 +127,14 @@ export function PackageForm({ initialPackage }: PackageFormProps) {
 
         setIsSaving(true);
         try {
-            if (isEdit && initialPackage) {
+            if (onSave) {
+                await onSave(payload);
+            } else if (isEdit && initialPackage) {
                 await updatePackage(initialPackage._id, payload);
             } else {
                 await createPackage(payload);
             }
-            router.push("/dashboard/manager/packages");
+            router.push(redirectTo);
             router.refresh();
         } catch (err) {
             setError(err instanceof Error ? err.message : "Failed to save package.");
@@ -382,7 +391,7 @@ export function PackageForm({ initialPackage }: PackageFormProps) {
                 <Button type="submit" size="lg" disabled={isSaving || uploadingField !== null}>
                     {isSaving ? "Saving..." : isEdit ? "Save changes" : "Create package"}
                 </Button>
-                <Button type="button" variant="outline" size="lg" onClick={() => router.push("/dashboard/manager/packages")}>
+                <Button type="button" variant="outline" size="lg" onClick={() => router.push(redirectTo)}>
                     Cancel
                 </Button>
             </div>

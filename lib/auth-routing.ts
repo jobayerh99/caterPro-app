@@ -6,7 +6,7 @@ export function dashboardForRole(role: string | null | undefined): string {
         case "manager":
             return "/dashboard/manager";
         case "admin":
-            return "/dashboard/admin-dashboard";
+            return "/dashboard/admin";
         default:
             return "/dashboard/customer";
     }

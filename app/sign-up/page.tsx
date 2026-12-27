@@ -25,7 +25,7 @@ function SignUpForm() {
 
     async function redirectAfterAuth() {
         const { data } = await authClient.getSession();
-        router.push(dashboardForRole(data?.user.role));
+        router.push('/');
         router.refresh();
     }
 

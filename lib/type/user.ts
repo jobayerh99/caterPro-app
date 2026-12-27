@@ -13,6 +13,7 @@ export interface UserProfile {
     businessDescription: string;
     businessAddress: string;
     businessImage: string;
+    isActive: boolean;
     createdAt: string;
 }
 

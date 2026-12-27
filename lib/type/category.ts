@@ -4,6 +4,7 @@ export interface Category {
     description: string;
     image: string;
     isActive: boolean;
+    packageCount?: number;
     createdAt: string;
     updatedAt?: string;
 }
