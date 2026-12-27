@@ -31,6 +31,10 @@ export const verifyCheckoutSession = (sessionId: string) =>
 export const getBookingPaymentStatus = (bookingId: string) =>
     apiRequest<BookingPaymentStatusResponse>(`/payments/booking/${bookingId}/status`);
 
+// Explicit state-changing reconciliation with Stripe (the GET above is read-only).
+export const syncBookingPayment = (bookingId: string) =>
+    apiRequest<BookingPaymentStatusResponse>(`/payments/booking/${bookingId}/sync`, { method: "POST" });
+
 export const getMyPayments = (params: { paymentStatus?: PaymentStatus; page?: number; limit?: number } = {}) =>
     apiRequest<PaymentListResponse>(
         withPaymentParams("/payments/my", { page: params.page ?? 1, limit: params.limit ?? 20, ...params })

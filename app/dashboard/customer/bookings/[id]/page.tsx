@@ -4,7 +4,7 @@ import { use, useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { cancelBooking, getBookingById } from "@/lib/api/booking";
-import { createCheckoutSession, getBookingPaymentStatus } from "@/lib/api/payment";
+import { createCheckoutSession, getBookingPaymentStatus, syncBookingPayment } from "@/lib/api/payment";
 import type { Booking } from "@/lib/type/booking";
 import { BOOKING_STATUS_LABELS } from "@/lib/type/booking";
 import type { PaymentRecord } from "@/lib/type/payment";
@@ -38,11 +38,25 @@ export default function CustomerBookingDetailsPage({ params }: { params: Promise
         let cancelled = false;
         (async () => {
             try {
-                const [bookingData, statusData] = await Promise.all([
+                const [bookingData, initialStatusData] = await Promise.all([
                     getBookingById(id),
                     getBookingPaymentStatus(id).catch(() => null),
                 ]);
+                let statusData = initialStatusData;
                 if (cancelled) return;
+                // The status GET is read-only; for a completed unpaid booking, run one
+                // explicit sync so a Stripe payment finished in another tab/session
+                // (or an expired checkout session) is reconciled. Best-effort only.
+                if (
+                    statusData?.booking?.status === "completed" &&
+                    statusData.booking.paymentStatus !== "paid" &&
+                    statusData.payment?.paymentStatus === "pending"
+                ) {
+                    const synced = await syncBookingPayment(id).catch(() => null);
+                    if (!cancelled && synced?.booking) {
+                        statusData = synced;
+                    }
+                }
                 if (statusData?.booking) {
                     setBooking({
                         ...bookingData,
