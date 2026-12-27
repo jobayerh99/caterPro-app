@@ -1,0 +1,57 @@
+import { apiRequest } from "@/lib/api/client";
+import type { ApiSuccessResponse, CateringPackage, PackagePayload } from "@/lib/type/package";
+
+export const getOwnPackages = () => apiRequest<CateringPackage[]>("/packages/manager");
+
+export const getOwnPackage = (id: string) => apiRequest<CateringPackage>(`/packages/manager/${id}`);
+
+export const createPackage = (payload: PackagePayload) =>
+    apiRequest<ApiSuccessResponse>("/packages", {
+        method: "POST",
+        body: JSON.stringify(payload),
+    });
+
+export const updatePackage = (id: string, payload: PackagePayload) =>
+    apiRequest<ApiSuccessResponse>(`/packages/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+    });
+
+export const updatePackageAvailability = (id: string, isAvailable: boolean) =>
+    apiRequest<ApiSuccessResponse>(`/packages/${id}/availability`, {
+        method: "PATCH",
+        body: JSON.stringify({ isAvailable }),
+    });
+
+export const deletePackage = (id: string) =>
+    apiRequest<ApiSuccessResponse>(`/packages/${id}`, { method: "DELETE" });
+
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+/**
+ * Uploads an image to the backend ImgBB proxy and returns the hosted URL.
+ * The ImgBB key never reaches the browser. Throws on validation/upload
+ * failure so a package is never saved with a broken image state.
+ */
+export async function uploadPackageImage(file: File): Promise<string> {
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        throw new Error("Please choose a JPEG, PNG, WebP, or GIF image.");
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+        throw new Error("Image must be 10 MB or smaller.");
+    }
+
+    const image = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error("Could not read the selected image."));
+        reader.readAsDataURL(file);
+    });
+
+    const result = await apiRequest<{ url: string }>("/uploads/image", {
+        method: "POST",
+        body: JSON.stringify({ image, name: file.name }),
+    });
+    return result.url;
+}
