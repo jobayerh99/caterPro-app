@@ -38,7 +38,7 @@ export default async function PackageDetailsPage({
 
     const session = await getSession();
     const role = session?.user?.role;
-    const callbackURL = encodeURIComponent(`/packages/${id}`);
+    const callbackURL = encodeURIComponent(`/packages/${id}/book`);
 
     return (
         <main className="py-12 sm:py-16">
@@ -141,7 +141,6 @@ export default async function PackageDetailsPage({
                                     </div>
                                 </div>
 
-                                {/* Booking arrives in Phase 6 — no fake booking is created here. */}
                                 {!session?.user ? (
                                     <Link href={`/sign-in?callbackURL=${callbackURL}`}>
                                         <Button className="w-full" size="lg">
@@ -149,14 +148,11 @@ export default async function PackageDetailsPage({
                                         </Button>
                                     </Link>
                                 ) : role === "customer" || !role ? (
-                                    <div className="flex flex-col gap-2">
-                                        <Button disabled size="lg" className="w-full">
+                                    <Link href={`/packages/${id}/book`}>
+                                        <Button className="w-full" size="lg">
                                             Book This Package
                                         </Button>
-                                        <p className="text-center text-xs text-muted-foreground">
-                                            Booking opens in the next phase — you are signed in and ready.
-                                        </p>
-                                    </div>
+                                    </Link>
                                 ) : (
                                     <p className="text-center text-sm text-muted-foreground">
                                         Booking is available to customer accounts.

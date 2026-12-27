@@ -15,6 +15,7 @@ export default async function ManagerLayout({ children }: { children: ReactNode 
             navItems={[
                 { label: "Overview", href: "/dashboard/manager-dashboard" },
                 { label: "Packages", href: "/dashboard/manager/packages" },
+                { label: "Bookings", href: "/dashboard/manager/bookings" },
             ]}
             headerAction={<LogoutButton />}
         >
