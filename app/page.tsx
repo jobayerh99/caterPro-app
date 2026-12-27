@@ -1,16 +1,18 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { EmptyState } from "@/components/states/feedback-states";
+import { LoadingState } from "@/components/states/feedback-states";
+import { FeaturedPackages } from "@/components/home/featured-packages";
+import { PopularCategories } from "@/components/home/popular-categories";
 
 /**
- * Public homepage (Phase 3 static structure).
- * Featured packages/categories/testimonials are intentionally empty-state
- * layouts here — real data integrates in Phase 5. No fake packages,
- * ratings, statistics, or photography are fabricated; suitable event
- * photography assets still need to be supplied (see AGENT.md §18).
+ * Public homepage. Featured packages and categories load real backend
+ * data (Phase 5, 60s revalidation). No fake packages, ratings, or
+ * statistics are shown; testimonials remain omitted until real
+ * customer reviews exist.
  */
 const STEPS = [
     {
@@ -89,46 +91,15 @@ export default function Page() {
                 </Container>
             </section>
 
-            {/* Featured packages — dynamic data arrives in Phase 5 */}
-            <section className="py-16 sm:py-24" aria-labelledby="featured-packages">
-                <Container className="flex flex-col gap-10">
-                    <SectionHeading
-                        eyebrow="Featured Packages"
-                        title="Featured catering packages"
-                        description="Hand-picked packages from authorized CaterPro managers will appear here."
-                    />
-                    <EmptyState
-                        title="Packages are on their way"
-                        description="Our managers are preparing their packages. Check back soon to explore featured catering services."
-                        action={
-                            <Link href="/packages">
-                                <Button variant="outline">Browse Catering Services</Button>
-                            </Link>
-                        }
-                    />
-                </Container>
-            </section>
+            {/* Featured packages — live backend data (Phase 5) */}
+            <Suspense fallback={<LoadingState label="Loading featured packages..." />}>
+                <FeaturedPackages />
+            </Suspense>
 
-            {/* Popular categories — dynamic data arrives in Phase 5 */}
-            <section className="bg-secondary/50 py-16 sm:py-24" aria-labelledby="popular-categories">
-                <Container className="flex flex-col gap-10">
-                    <SectionHeading
-                        eyebrow="Categories"
-                        title="Popular catering categories"
-                        description="Weddings, corporate events, birthdays and more — categories will be listed here once managers publish their packages."
-                    />
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-hidden="true">
-                        {["Category", "Category", "Category", "Category"].map((label, index) => (
-                            <div
-                                key={index}
-                                className="flex aspect-[4/3] items-center justify-center rounded-2xl border border-dashed border-border bg-card text-sm text-muted-foreground"
-                            >
-                                {label}
-                            </div>
-                        ))}
-                    </div>
-                </Container>
-            </section>
+            {/* Popular categories — live backend data (Phase 5) */}
+            <Suspense fallback={<LoadingState label="Loading categories..." />}>
+                <PopularCategories />
+            </Suspense>
 
             {/* How it works */}
             <section className="py-16 sm:py-24">

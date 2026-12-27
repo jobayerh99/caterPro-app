@@ -24,7 +24,9 @@ async function getJwtToken(): Promise<string | null> {
     }
 }
 
-export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+type ApiRequestInit = RequestInit & { next?: { revalidate?: number } };
+
+export async function apiRequest<T>(path: string, init: ApiRequestInit = {}): Promise<T> {
     const token = await getJwtToken();
 
     const response = await fetch(`${API_BASE_URL}${path}`, {

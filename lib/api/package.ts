@@ -1,5 +1,39 @@
 import { apiRequest } from "@/lib/api/client";
-import type { ApiSuccessResponse, CateringPackage, PackagePayload } from "@/lib/type/package";
+import type {
+    ApiSuccessResponse,
+    CateringPackage,
+    PackagePayload,
+    PublicPackage,
+    PublicPackageDetail,
+    PublicPackageListResponse,
+    PublicPackageQuery,
+} from "@/lib/type/package";
+
+/** Public discovery (no auth required; token is attached only if signed in). */
+export function getPublicPackages(
+    query: PublicPackageQuery = {},
+    revalidate = 60
+): Promise<PublicPackageListResponse> {
+    const params = new URLSearchParams();
+    if (query.search) params.set("search", query.search);
+    if (query.category) params.set("category", query.category);
+    if (query.minPrice !== undefined) params.set("minPrice", String(query.minPrice));
+    if (query.maxPrice !== undefined) params.set("maxPrice", String(query.maxPrice));
+    if (query.sort) params.set("sort", query.sort);
+    if (query.page) params.set("page", String(query.page));
+    if (query.limit) params.set("limit", String(query.limit));
+    const suffix = params.toString() ? `?${params.toString()}` : "";
+    return apiRequest<PublicPackageListResponse>(`/packages${suffix}`, { next: { revalidate } });
+}
+
+/** Homepage featured packages: newest 8 publicly available (backend rule). */
+export function getFeaturedPackages(): Promise<PublicPackage[]> {
+    return apiRequest<PublicPackage[]>("/packages/featured", { next: { revalidate: 60 } });
+}
+
+export function getPackageById(id: string): Promise<PublicPackageDetail> {
+    return apiRequest<PublicPackageDetail>(`/packages/${id}`, { next: { revalidate: 60 } });
+}
 
 export const getOwnPackages = () => apiRequest<CateringPackage[]>("/packages/manager");
 

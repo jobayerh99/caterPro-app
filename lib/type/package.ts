@@ -41,6 +41,40 @@ export interface PackagePayload {
     isAvailable?: boolean;
 }
 
+/** Public list item — managerId/managerEmail are stripped by the backend. */
+export interface PublicPackage extends Omit<CateringPackage, "managerId" | "managerEmail"> {
+    categoryName: string | null;
+}
+
+export interface PublicPackageDetail extends PublicPackage {
+    manager: {
+        name: string;
+        image: string;
+    };
+}
+
+export interface PackagePagination {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+}
+
+export interface PublicPackageListResponse {
+    data: PublicPackage[];
+    pagination: PackagePagination;
+}
+
+export interface PublicPackageQuery {
+    search?: string;
+    category?: string;
+    minPrice?: number;
+    maxPrice?: number;
+    sort?: "price-asc" | "price-desc" | "newest";
+    page?: number;
+    limit?: number;
+}
+
 export interface ApiSuccessResponse {
     success: boolean;
     message: string;
