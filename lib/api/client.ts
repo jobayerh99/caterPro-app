@@ -8,7 +8,7 @@
  *   sent as Bearer; the backend (verifyToken) is the authority.
  * - Errors: server `message` is thrown as Error.message for UI display.
  */
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000").replace(/\/+$/, "");
 const AUTH_BASE_URL = process.env.BETTER_AUTH_URL?.replace(/\/+$/, "");
 
 async function getJwtToken(): Promise<string | null> {
