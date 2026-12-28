@@ -41,17 +41,23 @@ export default function Chatbot() {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, isLoading]);
 
-    const sendMessage = async (text: string) => {
+    const sendMessage = async (text: string, options?: { isRetry?: boolean }) => {
         const trimmed = text.trim();
 
         if (!trimmed || isLoading) return;
 
-        const history = messages.map((message) => ({
+        // On retry the failed user message is already the last entry in
+        // `messages`: exclude it from history and do not append a duplicate —
+        // resend it as the current message with the correct prior history.
+        const historySource = options?.isRetry ? messages.slice(0, -1) : messages;
+        const history = historySource.map((message) => ({
             role: message.role,
             content: message.content,
         }));
 
-        setMessages((previous) => [...previous, { role: "user", content: trimmed }]);
+        if (!options?.isRetry) {
+            setMessages((previous) => [...previous, { role: "user", content: trimmed }]);
+        }
         setError("");
         setFailedMessage("");
         setIsLoading(true);
@@ -88,7 +94,7 @@ export default function Chatbot() {
     };
 
     const handleRetry = () => {
-        if (failedMessage) void sendMessage(failedMessage);
+        if (failedMessage && !isLoading) void sendMessage(failedMessage, { isRetry: true });
     };
 
     return (

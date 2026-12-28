@@ -51,7 +51,12 @@ export async function apiRequest<T>(path: string, init: ApiRequestInit = {}): Pr
             (body && typeof body === "object" && "message" in body && typeof body.message === "string" && body.message) ||
             (body && typeof body === "object" && "error" in body && typeof body.error === "string" && body.error) ||
             `Request failed (${response.status})`;
-        throw new Error(message);
+        // Attach the HTTP status so callers can distinguish transient failures
+        // (429/502/503/504 — worth one bounded retry) from permanent ones
+        // (400/401/403 — never auto-retried). Existing callers see only .message.
+        const error = new Error(message) as Error & { status?: number };
+        error.status = response.status;
+        throw error;
     }
 
     return body as T;

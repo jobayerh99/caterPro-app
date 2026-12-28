@@ -20,7 +20,7 @@ const NAV_LINKS = [
 
 function Logo() {
     return (
-        <Link href="/" className="flex items-center gap-2.5" aria-label="CaterPro home">
+        <Link href="/public/images/CaterPro Luxury Catering Logo.png" className="flex items-center gap-2.5" aria-label="CaterPro home">
             <span
                 aria-hidden="true"
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground"
