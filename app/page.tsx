@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Container } from "@/components/layout/container";
@@ -5,6 +6,7 @@ import { SectionHeading } from "@/components/layout/section-heading";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { LoadingState } from "@/components/states/feedback-states";
+import { CateringGallery } from "@/components/home/catering-gallery";
 import { FeaturedPackages } from "@/components/home/featured-packages";
 import { PopularCategories } from "@/components/home/popular-categories";
 
@@ -63,17 +65,35 @@ const VALUES = [
 export default function Page() {
     return (
         <main>
-            {/* Hero */}
-            <section className="bg-secondary/50">
-                <Container className="flex flex-col items-center gap-6 py-20 text-center sm:py-28">
-                    <p className="animate-fade-up text-xs font-semibold tracking-[0.2em] text-accent-foreground uppercase">
+            {/* Hero — outdoor event photograph under a Deep Emerald gradient.
+                Text, animations, layout and CTAs are unchanged; only the
+                backdrop and foreground contrast changed. */}
+            <section className="relative isolate overflow-hidden bg-primary">
+                <Image
+                    src="/images/outdoor.jpg"
+                    alt=""
+                    fill
+                    priority
+                    sizes="100vw"
+                    className="object-cover"
+                />
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-0"
+                    style={{
+                        background:
+                            "linear-gradient(90deg, rgba(18, 60, 53, 0.88), rgba(18, 60, 53, 0.52), rgba(18, 60, 53, 0.72))",
+                    }}
+                />
+                <Container className="relative z-10 flex flex-col items-center gap-6 py-20 text-center sm:py-28">
+                    <p className="animate-fade-up text-xs font-semibold tracking-[0.2em] text-accent uppercase">
                         Catering Service Management Platform
                     </p>
-                    <h1 className="animate-fade-up max-w-3xl font-heading text-4xl leading-tight font-semibold text-balance sm:text-5xl lg:text-6xl">
+                    <h1 className="animate-fade-up max-w-3xl font-heading text-4xl leading-tight font-semibold text-balance text-white sm:text-5xl lg:text-6xl">
                         Exceptional catering,{" "}
-                        <span className="text-primary italic">beautifully organized</span>
+                        <span className="text-accent italic">beautifully organized</span>
                     </h1>
-                    <p className="animate-fade-up-delayed max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                    <p className="animate-fade-up-delayed max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
                         Discover curated catering packages from authorized managers, book your
                         event with total clarity, and pay securely only after your celebration
                         is complete.
@@ -129,6 +149,9 @@ export default function Page() {
                     </ol>
                 </Container>
             </section>
+
+            {/* Catering gallery — local event photography with scroll reveal */}
+            <CateringGallery />
 
             {/* Why choose CaterPro */}
             <section className="bg-secondary/50 py-16 sm:py-24">

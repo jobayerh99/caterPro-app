@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient, signIn, useSession } from "@/lib/auth-client";
 import { dashboardForRole, safeCallbackURL } from "@/lib/auth-routing";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 function SignInForm() {
@@ -37,12 +38,16 @@ function SignInForm() {
         try {
             const { error } = await signIn.email({ email, password, rememberMe: true });
             if (error) {
-                setError(error.message || "Invalid email or password. Please try again.");
+                const message = error.message || "Invalid email or password. Please try again.";
+                setError(message);
+                toast.error("Sign-in failed", { description: message });
                 return;
             }
+            toast.success("Welcome back to CaterPro");
             await redirectAfterAuth();
         } catch {
             setError("Unable to sign in right now. Please try again.");
+            toast.error("Unable to sign in right now. Please try again.");
         } finally {
             setIsSubmitting(false);
         }

@@ -7,6 +7,7 @@ import { createCheckoutSession } from "@/lib/api/payment";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { toast } from "sonner";
 import { LoadingState } from "@/components/states/feedback-states";
 
 function PaymentCancelContent() {
@@ -24,9 +25,12 @@ function PaymentCancelContent() {
             if (!session.url) {
                 throw new Error("Stripe Checkout URL was not returned.");
             }
+            toast.success("Redirecting to secure Stripe checkout…");
             window.location.assign(session.url);
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not restart Stripe Checkout.");
+            const message = err instanceof Error ? err.message : "Could not restart Stripe Checkout.";
+            setError(message);
+            toast.error("Could not restart checkout", { description: message });
             setIsRetrying(false);
         }
     }

@@ -9,6 +9,7 @@ import {
     type Booking,
     type BookingStatus,
 } from "@/lib/type/booking";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -80,10 +81,21 @@ export default function ManagerBookingsPage() {
                         : `Booking moved to ${BOOKING_STATUS_LABELS[pendingAction.nextStatus]}.`
                 );
             }
+            toast.success(
+                pendingAction.kind === "decision"
+                    ? pendingAction.decision === "accept"
+                        ? "Booking confirmed"
+                        : "Booking rejected"
+                    : pendingAction.nextStatus === "completed"
+                      ? "Event marked completed"
+                      : `Moved to ${BOOKING_STATUS_LABELS[pendingAction.nextStatus]}`
+            );
             setPendingAction(null);
             await reload();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Action failed. Please try again.");
+            const message = err instanceof Error ? err.message : "Action failed. Please try again.";
+            setError(message);
+            toast.error("Action failed", { description: message });
         } finally {
             setIsWorking(false);
         }

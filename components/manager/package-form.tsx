@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/ui/form-field";
+import { toast } from "sonner";
 import { ErrorState, LoadingState } from "@/components/states/feedback-states";
 
 const emptyMenuItem = (): MenuItem => ({ name: "", image: "", description: "", foodCategory: "Main Course" });
@@ -83,7 +84,9 @@ export function PackageForm({
             const url = await uploadPackageImage(file);
             apply(url);
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Image upload failed. The package was not saved.");
+            const message = err instanceof Error ? err.message : "Image upload failed. The package was not saved.";
+            setError(message);
+            toast.error("Image upload failed", { description: message });
         } finally {
             setUploadingField(null);
         }
@@ -138,10 +141,13 @@ export function PackageForm({
             } else {
                 await createPackage(payload);
             }
+            toast.success(isEdit ? "Package updated successfully" : "Package created successfully");
             router.push(redirectTo);
             router.refresh();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to save package.");
+            const message = err instanceof Error ? err.message : "Failed to save package.";
+            setError(message);
+            toast.error("Could not save package", { description: message });
         } finally {
             setIsSaving(false);
         }

@@ -8,6 +8,7 @@ import {
     type Booking,
     type BookingStatus,
 } from "@/lib/type/booking";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -74,10 +75,15 @@ export default function ManagerEventsPage() {
                     ? "Event marked completed. Customer payment is now pending."
                     : `Moved to ${BOOKING_STATUS_LABELS[next]}.`
             );
+            toast.success(
+                next === "completed" ? "Event marked completed" : `Moved to ${BOOKING_STATUS_LABELS[next]}`
+            );
             setPending(null);
             await load();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to update event status.");
+            const message = err instanceof Error ? err.message : "Failed to update event status.";
+            setError(message);
+            toast.error("Could not update event", { description: message });
         } finally {
             setIsWorking(false);
         }

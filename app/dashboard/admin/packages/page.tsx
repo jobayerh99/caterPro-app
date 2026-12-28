@@ -14,6 +14,7 @@ import { getAllCategories } from "@/lib/api/category";
 import type { AdminPackage } from "@/lib/type/admin";
 import type { Category } from "@/lib/type/category";
 import type { UserProfile } from "@/lib/type/user";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -127,9 +128,12 @@ function AdminPackagesContent() {
         try {
             await updateAdminPackageAvailability(pkg._id, !pkg.isAvailable);
             setNotice(pkg.isAvailable ? `"${pkg.name}" marked unavailable.` : `"${pkg.name}" made available.`);
+            toast.success(pkg.isAvailable ? "Package marked unavailable" : "Package made available");
             await load();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to update availability.");
+            const message = err instanceof Error ? err.message : "Failed to update availability.";
+            setError(message);
+            toast.error("Could not update availability", { description: message });
         }
     }
 
@@ -141,10 +145,13 @@ function AdminPackagesContent() {
         try {
             await deleteAdminPackage(deleting._id);
             setNotice(`"${deleting.name}" deleted.`);
+            toast.success("Package deleted");
             setDeleting(null);
             await load();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to delete package.");
+            const message = err instanceof Error ? err.message : "Failed to delete package.";
+            setError(message);
+            toast.error("Could not delete package", { description: message });
             setDeleting(null);
         } finally {
             setIsWorking(false);

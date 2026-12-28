@@ -9,6 +9,7 @@ import { Container } from "@/components/layout/container";
 import { PaymentStatusBadge } from "@/components/bookings/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { toast } from "sonner";
 import { ErrorState, LoadingState } from "@/components/states/feedback-states";
 
 const VERIFY_TIMEOUT_MS = 20000;
@@ -34,9 +35,14 @@ function PaymentSuccessContent() {
             });
             const verified = await Promise.race([verifyCheckoutSession(id), timeoutPromise]);
             setResult(verified);
+            if (verified.verified) {
+                toast.success("Payment confirmed — thank you!");
+            }
             router.refresh();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not verify payment.");
+            const message = err instanceof Error ? err.message : "Could not verify payment.";
+            setError(message);
+            toast.error("Payment verification failed", { description: message });
         } finally {
             inFlightRef.current = null;
             setIsVerifying(false);

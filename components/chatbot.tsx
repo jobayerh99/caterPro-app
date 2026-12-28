@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 
+import { toast } from "sonner";
 import { sendAssistantMessage } from "@/lib/api/assistant";
 import type { AssistantRecommendation, AssistantRole } from "@/lib/type/assistant";
 
@@ -77,11 +78,12 @@ export default function Chatbot() {
             ]);
         } catch (err) {
             setFailedMessage(trimmed);
-            setError(
+            const message =
                 err instanceof Error
                     ? err.message
-                    : "Sorry, the assistant could not respond. Please try again."
-            );
+                    : "Sorry, the assistant could not respond. Please try again.";
+            setError(message);
+            toast.error("Assistant unavailable", { description: message });
         } finally {
             setIsLoading(false);
         }

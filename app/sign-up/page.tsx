@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient, signIn, signUp, useSession } from "@/lib/auth-client";
 import { dashboardForRole } from "@/lib/auth-routing";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 function SignUpForm() {
@@ -48,12 +49,16 @@ function SignUpForm() {
             // no role is ever sent from here (the field is input:false).
             const { error } = await signUp.email({ name, email, password });
             if (error) {
-                setError(error.message || "Unable to create account. Please try again.");
+                const message = error.message || "Unable to create account. Please try again.";
+                setError(message);
+                toast.error("Registration failed", { description: message });
                 return;
             }
+            toast.success("Account created — welcome to CaterPro");
             await redirectAfterAuth();
         } catch {
             setError("Unable to create account right now. Please try again.");
+            toast.error("Unable to create account right now. Please try again.");
         } finally {
             setIsSubmitting(false);
         }

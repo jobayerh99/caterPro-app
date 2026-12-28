@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -20,16 +21,18 @@ const NAV_LINKS = [
 
 function Logo() {
     return (
-        <Link href="/public/images/CaterPro Luxury Catering Logo.png" className="flex items-center gap-2.5" aria-label="CaterPro home">
-            <span
-                aria-hidden="true"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground"
-            >
-                C
-            </span>
-            <span className="font-heading text-xl font-semibold tracking-tight">
-                Cater<span className="text-accent">Pro</span>
-            </span>
+        <Link href="/" className="flex shrink-0 items-center" aria-label="CaterPro home">
+            {/* Full wordmark asset (transparent-background copy of the original
+                "CaterPro Luxury Catering Logo.png", preserved in place).
+                Public files are served from the root — never via /public. */}
+            <Image
+                src="/images/caterpro-logo.png"
+                alt="CaterPro"
+                width={1536}
+                height={1024}
+                priority
+                className="h-11 w-auto object-contain sm:h-12"
+            />
         </Link>
     );
 }

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { deletePackage, getOwnPackages } from "@/lib/api/package";
 import type { CateringPackage } from "@/lib/type/package";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -55,10 +56,13 @@ export default function ManagerPackagesPage() {
         try {
             await deletePackage(deletingPackage._id);
             setNotice(`"${deletingPackage.name}" was deleted.`);
+            toast.success("Package deleted");
             setDeletingPackage(null);
             await loadPackages();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to delete package.");
+            const message = err instanceof Error ? err.message : "Failed to delete package.";
+            setError(message);
+            toast.error("Could not delete package", { description: message });
         } finally {
             setIsDeleting(false);
         }

@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { BookingStatusBadge, PaymentStatusBadge } from "@/components/bookings/status-badge";
+import { toast } from "sonner";
 import { ErrorState, LoadingState } from "@/components/states/feedback-states";
 
 function formatDate(value: string) {
@@ -83,10 +84,13 @@ export default function CustomerBookingDetailsPage({ params }: { params: Promise
             await cancelBooking(id);
             setBooking((current) => (current ? { ...current, status: "cancelled" } : current));
             setNotice("Your booking request was cancelled.");
+            toast.success("Booking cancelled");
             setIsCancelOpen(false);
             router.refresh();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to cancel booking.");
+            const message = err instanceof Error ? err.message : "Failed to cancel booking.";
+            setError(message);
+            toast.error("Could not cancel booking", { description: message });
         } finally {
             setIsCancelling(false);
         }
@@ -101,9 +105,12 @@ export default function CustomerBookingDetailsPage({ params }: { params: Promise
             if (!session.url) {
                 throw new Error("Stripe Checkout URL was not returned.");
             }
+            toast.success("Redirecting to secure Stripe checkout…");
             window.location.assign(session.url);
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Unable to start Stripe Checkout.");
+            const message = err instanceof Error ? err.message : "Unable to start Stripe Checkout.";
+            setError(message);
+            toast.error("Could not start checkout", { description: message });
             setIsStartingPayment(false);
         }
     }

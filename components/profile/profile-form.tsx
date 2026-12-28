@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/ui/form-field";
 import { UserAvatar } from "@/components/layout/user-avatar";
+import { toast } from "sonner";
 import { ErrorState, LoadingState } from "@/components/states/feedback-states";
 
 /**
@@ -73,7 +74,9 @@ export function ProfileForm({ variant }: { variant: "customer" | "manager" | "ad
         try {
             apply(await uploadPackageImage(file));
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Image upload failed.");
+            const message = err instanceof Error ? err.message : "Image upload failed.";
+            setError(message);
+            toast.error("Image upload failed", { description: message });
         } finally {
             setUploadingField(null);
         }
@@ -108,13 +111,16 @@ export function ProfileForm({ variant }: { variant: "customer" | "manager" | "ad
             setImage(updated.image ?? "");
             setBusinessImage(updated.businessImage ?? "");
             setNotice("Profile updated successfully.");
+            toast.success("Profile updated successfully");
             // Bypass the 5-minute session cookie cache: a plain refetch serves
             // the stale cached `image` from sign-in time, so the navbar would
             // keep showing the old avatar (verified live).
             await refetchSession({ query: { disableCookieCache: true } });
             router.refresh();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to update profile.");
+            const message = err instanceof Error ? err.message : "Failed to update profile.";
+            setError(message);
+            toast.error("Could not update profile", { description: message });
         } finally {
             setIsSaving(false);
         }

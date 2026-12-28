@@ -11,6 +11,7 @@ import {
 } from "@/lib/api/category";
 import { uploadPackageImage as uploadImage } from "@/lib/api/package";
 import type { Category } from "@/lib/type/category";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -80,14 +81,18 @@ export default function AdminCategoriesPage() {
             if (editing) {
                 await updateCategory(editing._id, { name: name.trim(), description: description.trim(), image });
                 setNotice(`"${name.trim()}" updated.`);
+                toast.success("Category updated");
             } else {
                 await createCategory({ name: name.trim(), description: description.trim(), image });
                 setNotice(`"${name.trim()}" created.`);
+                toast.success("Category created");
             }
             resetForm();
             await load();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to save category.");
+            const message = err instanceof Error ? err.message : "Failed to save category.";
+            setError(message);
+            toast.error("Could not save category", { description: message });
         } finally {
             setIsWorking(false);
         }
@@ -98,9 +103,12 @@ export default function AdminCategoriesPage() {
         try {
             await updateCategoryStatus(category._id, !category.isActive);
             setNotice(category.isActive ? `"${category.name}" deactivated.` : `"${category.name}" activated.`);
+            toast.success(category.isActive ? "Category deactivated" : "Category activated");
             await load();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to update category status.");
+            const message = err instanceof Error ? err.message : "Failed to update category status.";
+            setError(message);
+            toast.error("Could not update category", { description: message });
         }
     }
 
@@ -111,10 +119,13 @@ export default function AdminCategoriesPage() {
         try {
             await deleteCategory(deleting._id);
             setNotice(`"${deleting.name}" deleted.`);
+            toast.success("Category deleted");
             setDeleting(null);
             await load();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to delete category.");
+            const message = err instanceof Error ? err.message : "Failed to delete category.";
+            setError(message);
+            toast.error("Could not delete category", { description: message });
         } finally {
             setIsWorking(false);
         }
@@ -127,7 +138,9 @@ export default function AdminCategoriesPage() {
         try {
             setImage(await uploadImage(file));
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Image upload failed.");
+            const message = err instanceof Error ? err.message : "Image upload failed.";
+            setError(message);
+            toast.error("Image upload failed", { description: message });
         } finally {
             setIsUploading(false);
         }

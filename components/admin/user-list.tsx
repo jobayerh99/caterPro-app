@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { toast } from "sonner";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states/feedback-states";
 
 type PendingAction =
@@ -202,17 +203,21 @@ export function UserList({ role, title }: { role: "manager" | "customer"; title:
             if (pending.kind === "role") {
                 await updateUserRole(pending.user._id, pending.role);
                 setNotice(`${pending.user.name} is now a ${pending.role}.`);
+                toast.success(`${pending.user.name} is now a ${pending.role}`);
                 if (showAuthorize && pending.role === "manager") {
                     setCandidates((items) => items.filter((item) => item._id !== pending.user._id));
                 }
             } else {
                 await updateUserStatus(pending.user._id, pending.isActive);
                 setNotice(pending.isActive ? `${pending.user.name} was activated.` : `${pending.user.name} was deactivated.`);
+                toast.success(pending.isActive ? "Account activated" : "Account deactivated");
             }
             setPending(null);
             await load();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Action failed. Please try again.");
+            const message = err instanceof Error ? err.message : "Action failed. Please try again.";
+            setError(message);
+            toast.error("Action failed", { description: message });
             setPending(null);
         } finally {
             setIsWorking(false);

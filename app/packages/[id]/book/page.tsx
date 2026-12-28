@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/ui/form-field";
+import { toast } from "sonner";
 import { ErrorState, LoadingState } from "@/components/states/feedback-states";
 
 export default function BookPackagePage({ params }: { params: Promise<{ id: string }> }) {
@@ -82,10 +83,13 @@ export default function BookPackagePage({ params }: { params: Promise<{ id: stri
                 guestCount: guests,
                 specialInstructions: specialInstructions.trim(),
             });
+            toast.success("Booking request submitted");
             router.push(`/dashboard/customer/bookings/${result.insertedId}`);
             router.refresh();
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to submit booking request.");
+            const message = err instanceof Error ? err.message : "Failed to submit booking request.";
+            setError(message);
+            toast.error("Could not submit booking", { description: message });
         } finally {
             setIsSubmitting(false);
         }
