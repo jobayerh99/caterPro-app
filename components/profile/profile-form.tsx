@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { getMyProfile, updateMyProfile } from "@/lib/api/user";
+import { useSession } from "@/lib/auth-client";
 import { uploadPackageImage } from "@/lib/api/package";
 import type { ProfileUpdatePayload, UserProfile } from "@/lib/type/user";
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,13 @@ import { ErrorState, LoadingState } from "@/components/states/feedback-states";
  * role may save (customers: personal + address; managers: + business).
  * Email/role are displayed read-only and are never submitted.
  */
-export function ProfileForm({ variant }: { variant: "customer" | "manager" }) {
+export function ProfileForm({ variant }: { variant: "customer" | "manager" | "admin" }) {
     const router = useRouter();
+    // Refetching the Better Auth session after saving makes the navbar avatar
+    // (driven by useSession) update immediately instead of waiting for the
+    // 5-minute cookie cache to expire.
+    const { refetch: refetchSession } = useSession();
+    const [loadAttempt, setLoadAttempt] = useState(0);
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [loadError, setLoadError] = useState("");
     const [error, setError] = useState("");
@@ -57,7 +63,7 @@ export function ProfileForm({ variant }: { variant: "customer" | "manager" }) {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [loadAttempt]);
 
     async function handleUpload(field: string, file: File | undefined, apply: (url: string) => void) {
         if (!file) return;
@@ -80,22 +86,28 @@ export function ProfileForm({ variant }: { variant: "customer" | "manager" }) {
 
         const payload: ProfileUpdatePayload = {
             name: name.trim(),
-            image,
             phoneNumber: phoneNumber.trim(),
             address: address.trim(),
         };
+        // Only send image fields the user actually changed, so editing other
+        // fields can never clear an existing avatar. Clearing the profile
+        // image restores the preserved Google picture server-side (if any).
+        if (image !== (profile?.image ?? "")) payload.image = image;
         if (variant === "manager") {
             payload.businessName = businessName.trim();
             payload.businessDescription = businessDescription.trim();
             payload.businessAddress = businessAddress.trim();
-            payload.businessImage = businessImage;
+            if (businessImage !== (profile?.businessImage ?? "")) payload.businessImage = businessImage;
         }
 
         setIsSaving(true);
         try {
             const updated = await updateMyProfile(payload);
             setProfile(updated);
+            setImage(updated.image ?? "");
+            setBusinessImage(updated.businessImage ?? "");
             setNotice("Profile updated successfully.");
+            await refetchSession();
             router.refresh();
         } catch (err) {
             setError(err instanceof Error ? err.message : "Failed to update profile.");
@@ -104,7 +116,17 @@ export function ProfileForm({ variant }: { variant: "customer" | "manager" }) {
         }
     }
 
-    if (loadError) return <ErrorState title="Could not load profile" description={loadError} />;
+    if (loadError)
+        return (
+            <ErrorState
+                title="Could not load profile"
+                description={loadError}
+                onRetry={() => {
+                    setLoadError("");
+                    setLoadAttempt((n) => n + 1);
+                }}
+            />
+        );
     if (!profile) return <LoadingState label="Loading profile..." />;
 
     const isManager = variant === "manager";
@@ -170,6 +192,16 @@ export function ProfileForm({ variant }: { variant: "customer" | "manager" }) {
                                 >
                                     {uploadingField === "image" ? "Uploading..." : "Upload image"}
                                 </Button>
+                                {image && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        disabled={uploadingField === "image"}
+                                        onClick={() => setImage("")}
+                                    >
+                                        Remove image
+                                    </Button>
+                                )}
                                 <input
                                     id="profile-image-file"
                                     type="file"

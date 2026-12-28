@@ -50,6 +50,10 @@ export const auth = betterAuth({
             businessDescription: { type: "string", required: false, input: false },
             businessAddress: { type: "string", required: false, input: false },
             businessImage: { type: "string", required: false, input: false },
+            // Original Google OAuth picture, preserved by the backend profile
+            // API when a custom avatar replaces it, so removing the custom
+            // image can fall back to the Google picture. Server-only.
+            googleImage: { type: "string", required: false, input: false },
             // Account activation (Phase 8): managed only by Admins through
             // PATCH /users/:id/status. Missing on legacy records = active.
             isActive: { type: "boolean", required: false, defaultValue: true, input: false },

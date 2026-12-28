@@ -11,6 +11,7 @@ import { ErrorState, LoadingState } from "@/components/states/feedback-states";
 export default function ManagerOverviewPage() {
     const [stats, setStats] = useState<ManagerDashboardStats | null>(null);
     const [error, setError] = useState("");
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         let cancelled = false;
@@ -24,9 +25,19 @@ export default function ManagerOverviewPage() {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [attempt]);
 
-    if (error) return <ErrorState title="Could not load your dashboard" description={error} />;
+    if (error)
+        return (
+            <ErrorState
+                title="Could not load your dashboard"
+                description={error}
+                onRetry={() => {
+                    setError("");
+                    setAttempt((n) => n + 1);
+                }}
+            />
+        );
     if (!stats) return <LoadingState label="Loading your dashboard..." />;
 
     return (

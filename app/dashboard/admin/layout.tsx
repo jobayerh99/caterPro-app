@@ -19,6 +19,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 { label: "Categories", href: "/dashboard/admin/categories" },
                 { label: "Bookings", href: "/dashboard/admin/bookings" },
                 { label: "Transactions", href: "/dashboard/admin/transactions" },
+                { label: "Profile", href: "/dashboard/admin/profile" },
             ]}
             headerAction={<LogoutButton />}
         >

@@ -12,16 +12,22 @@ const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:
 const AUTH_BASE_URL = process.env.BETTER_AUTH_URL?.replace(/\/+$/, "");
 
 async function getJwtToken(): Promise<string | null> {
-    try {
-        const response = await fetch(`${AUTH_BASE_URL || ""}/api/auth/token`, {
-            credentials: "include",
-        });
-        if (!response.ok) return null;
-        const body = await response.json();
-        return typeof body?.token === "string" ? body.token : null;
-    } catch {
-        return null;
+    // One retry on network failure: a single transient token-endpoint hiccup
+    // should not turn every dashboard API call into a 401. HTTP-level results
+    // (e.g. guest 401) are not retried.
+    for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+            const response = await fetch(`${AUTH_BASE_URL || ""}/api/auth/token`, {
+                credentials: "include",
+            });
+            if (!response.ok) return null;
+            const body = await response.json();
+            return typeof body?.token === "string" ? body.token : null;
+        } catch {
+            if (attempt === 1) return null;
+        }
     }
+    return null;
 }
 
 type ApiRequestInit = RequestInit & { next?: { revalidate?: number } };

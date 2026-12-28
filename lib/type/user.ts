@@ -13,6 +13,8 @@ export interface UserProfile {
     businessDescription: string;
     businessAddress: string;
     businessImage: string;
+    /** Preserved Google OAuth picture used as avatar fallback (server-only field). */
+    googleImage: string;
     isActive: boolean;
     createdAt: string;
 }

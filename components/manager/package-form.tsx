@@ -50,6 +50,7 @@ export function PackageForm({
     const [categories, setCategories] = useState<Category[]>([]);
     const [isLoadingCategories, setIsLoadingCategories] = useState(true);
     const [categoryError, setCategoryError] = useState("");
+    const [categoryAttempt, setCategoryAttempt] = useState(0);
     const [error, setError] = useState("");
     const [isSaving, setIsSaving] = useState(false);
     const [uploadingField, setUploadingField] = useState<string | null>(null);
@@ -72,7 +73,7 @@ export function PackageForm({
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [categoryAttempt]);
 
     async function handleImageFile(field: string, file: File | undefined, apply: (url: string) => void) {
         if (!file) return;
@@ -102,6 +103,9 @@ export function PackageForm({
         if (!name.trim()) return setError("Package name is required.");
         if (!description.trim()) return setError("Description is required.");
         if (!categoryId) return setError("Please select a category.");
+        if (!categories.some((category) => category._id === categoryId)) {
+            return setError("The selected category is no longer available. Please choose another category.");
+        }
         if (!/^https?:\/\/.+/i.test(image.trim())) {
             return setError("Please upload a package image (or paste an image URL).");
         }
@@ -154,8 +158,17 @@ export function PackageForm({
                 <ErrorState
                     title="Could not load categories"
                     description={categoryError}
-                    onRetry={() => window.location.reload()}
+                    onRetry={() => {
+                        setCategoryError("");
+                        setIsLoadingCategories(true);
+                        setCategoryAttempt((n) => n + 1);
+                    }}
                 />
+            )}
+            {!categoryError && !isLoadingCategories && categories.length === 0 && (
+                <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
+                    No active categories are available yet. Please ask an administrator to create a category before creating a package.
+                </p>
             )}
             {error && (
                 <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
@@ -388,7 +401,17 @@ export function PackageForm({
             </Card>
 
             <div className="flex flex-wrap gap-2">
-                <Button type="submit" size="lg" disabled={isSaving || uploadingField !== null}>
+                <Button
+                    type="submit"
+                    size="lg"
+                    disabled={
+                        isSaving ||
+                        uploadingField !== null ||
+                        isLoadingCategories ||
+                        Boolean(categoryError) ||
+                        categories.length === 0
+                    }
+                >
                     {isSaving ? "Saving..." : isEdit ? "Save changes" : "Create package"}
                 </Button>
                 <Button type="button" variant="outline" size="lg" onClick={() => router.push(redirectTo)}>

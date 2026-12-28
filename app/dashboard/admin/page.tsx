@@ -12,6 +12,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/states/feedba
 export default function AdminOverviewPage() {
     const [stats, setStats] = useState<AdminDashboardStats | null>(null);
     const [error, setError] = useState("");
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         let cancelled = false;
@@ -25,9 +26,19 @@ export default function AdminOverviewPage() {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [attempt]);
 
-    if (error) return <ErrorState title="Could not load admin dashboard" description={error} />;
+    if (error)
+        return (
+            <ErrorState
+                title="Could not load admin dashboard"
+                description={error}
+                onRetry={() => {
+                    setError("");
+                    setAttempt((n) => n + 1);
+                }}
+            />
+        );
     if (!stats) return <LoadingState label="Loading platform statistics..." />;
 
     const months = lastSixMonths();

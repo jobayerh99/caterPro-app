@@ -59,6 +59,25 @@ export function Navbar() {
 
     const user = session?.user;
     const dashboardPath = dashboardForRole(user?.role);
+    const profilePath =
+        user?.role === "admin"
+            ? "/dashboard/admin/profile"
+            : user?.role === "manager"
+              ? "/dashboard/manager/profile"
+              : "/dashboard/customer/profile";
+
+    // Avatar: only render http(s) image URLs; fall back to initials when the
+    // URL is missing/invalid or fails to load (e.g. an expired Google photo).
+    const [brokenAvatarSrc, setBrokenAvatarSrc] = useState<string | null>(null);
+    const avatarSrc = (() => {
+        if (!user?.image || brokenAvatarSrc === user.image) return null;
+        try {
+            const url = new URL(user.image);
+            return url.protocol === "http:" || url.protocol === "https:" ? user.image : null;
+        } catch {
+            return null;
+        }
+    })();
 
     async function handleLogout() {
         setIsMobileOpen(false);
@@ -98,13 +117,14 @@ export function Navbar() {
                                     aria-label="Account menu"
                                     className="flex items-center gap-2 rounded-full outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
                                 >
-                                    {user.image ? (
+                                    {avatarSrc ? (
                                         <Image
-                                            src={user.image}
+                                            src={avatarSrc}
                                             alt=""
                                             width={36}
                                             height={36}
                                             className="h-9 w-9 rounded-full object-cover"
+                                            onError={() => setBrokenAvatarSrc(user.image ?? null)}
                                         />
                                     ) : (
                                         <UserInitials name={user.name} />
@@ -122,6 +142,12 @@ export function Navbar() {
                                                 className="block cursor-pointer rounded-lg px-3 py-2 text-sm font-medium outline-none hover:bg-secondary focus:bg-secondary"
                                             >
                                                 Dashboard
+                                            </Menu.Item>
+                                            <Menu.Item
+                                                render={<Link href={profilePath} />}
+                                                className="block cursor-pointer rounded-lg px-3 py-2 text-sm font-medium outline-none hover:bg-secondary focus:bg-secondary"
+                                            >
+                                                Profile
                                             </Menu.Item>
                                             <Menu.Item
                                                 onClick={handleLogout}

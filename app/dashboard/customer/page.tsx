@@ -24,6 +24,7 @@ export default function CustomerOverviewPage() {
     const [stats, setStats] = useState<CustomerDashboardStats | null>(null);
     const [payments, setPayments] = useState<PaymentRecord[]>([]);
     const [error, setError] = useState("");
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         let cancelled = false;
@@ -42,9 +43,19 @@ export default function CustomerOverviewPage() {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [attempt]);
 
-    if (error) return <ErrorState title="Could not load your dashboard" description={error} />;
+    if (error)
+        return (
+            <ErrorState
+                title="Could not load your dashboard"
+                description={error}
+                onRetry={() => {
+                    setError("");
+                    setAttempt((n) => n + 1);
+                }}
+            />
+        );
     if (!stats) return <LoadingState label="Loading your dashboard..." />;
 
     return (
