@@ -141,9 +141,14 @@ export function PackageForm({
             } else {
                 await createPackage(payload);
             }
-            toast.success(isEdit ? "Package updated successfully" : "Package created successfully");
+            // Toast first, then navigate only. Do NOT call router.refresh()
+            // alongside push(): racing refresh against the navigation's RSC
+            // fetch can abort it and surface a full-page server error in
+            // production (the destination page loads its own data on mount).
+            toast.success(isEdit ? "Package updated successfully" : "Package created successfully", {
+                duration: 5000,
+            });
             router.push(redirectTo);
-            router.refresh();
         } catch (err) {
             const message = err instanceof Error ? err.message : "Failed to save package.";
             setError(message);
