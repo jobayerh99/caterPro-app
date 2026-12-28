@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getActiveCategories } from "@/lib/api/category";
+import { categoryImageSrc } from "@/lib/category-images";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { Card } from "@/components/ui/card";
@@ -45,14 +46,16 @@ export async function PopularCategories() {
                     />
                 ) : (
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                        {categories.map((category) => (
+                        {categories.map((category) => {
+                            const imageSrc = categoryImageSrc(category);
+                            return (
                             <Link key={category._id} href={`/packages?category=${category._id}`}>
                                 <Card className="group h-full overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-md">
-                                    <div className="relative aspect-[4/3] bg-secondary">
-                                        {category.image ? (
+                                    <div className="relative aspect-[4/3] overflow-hidden rounded-t-xl bg-secondary">
+                                        {imageSrc ? (
                                             <Image
-                                                src={category.image}
-                                                alt={category.name}
+                                                src={imageSrc}
+                                                alt={`${category.name} catering`}
                                                 fill
                                                 className="object-cover transition-transform duration-300 group-hover:scale-105"
                                                 unoptimized
@@ -73,7 +76,8 @@ export async function PopularCategories() {
                                     </div>
                                 </Card>
                             </Link>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
             </Container>
