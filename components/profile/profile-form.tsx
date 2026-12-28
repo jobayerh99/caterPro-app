@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/ui/form-field";
+import { UserAvatar } from "@/components/layout/user-avatar";
 import { ErrorState, LoadingState } from "@/components/states/feedback-states";
 
 /**
@@ -107,7 +108,10 @@ export function ProfileForm({ variant }: { variant: "customer" | "manager" | "ad
             setImage(updated.image ?? "");
             setBusinessImage(updated.businessImage ?? "");
             setNotice("Profile updated successfully.");
-            await refetchSession();
+            // Bypass the 5-minute session cookie cache: a plain refetch serves
+            // the stale cached `image` from sign-in time, so the navbar would
+            // keep showing the old avatar (verified live).
+            await refetchSession({ query: { disableCookieCache: true } });
             router.refresh();
         } catch (err) {
             setError(err instanceof Error ? err.message : "Failed to update profile.");
@@ -177,13 +181,7 @@ export function ProfileForm({ variant }: { variant: "customer" | "manager" | "ad
                     <div className="sm:col-span-2">
                         <FormField id="profile-image" label="Profile image">
                             <div className="flex flex-wrap items-center gap-3">
-                                {image ? (
-                                    <Image src={image} alt="" width={64} height={64} className="h-16 w-16 rounded-full object-cover" unoptimized />
-                                ) : (
-                                    <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-accent font-heading text-xl font-semibold text-accent-foreground">
-                                        {name?.[0] ?? "?"}
-                                    </span>
-                                )}
+                                <UserAvatar name={name} image={image} size={64} />
                                 <Button
                                     type="button"
                                     variant="outline"

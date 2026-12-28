@@ -166,9 +166,20 @@ export function PackageForm({
                 />
             )}
             {!categoryError && !isLoadingCategories && categories.length === 0 && (
-                <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
-                    No active categories are available yet. Please ask an administrator to create a category before creating a package.
-                </p>
+                <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
+                    <p>Categories are being prepared by the system and could not be loaded yet. Please retry in a moment.</p>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                            setIsLoadingCategories(true);
+                            setCategoryAttempt((n) => n + 1);
+                        }}
+                    >
+                        Try again
+                    </Button>
+                </div>
             )}
             {error && (
                 <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">

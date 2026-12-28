@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -9,6 +8,7 @@ import { signOut, useSession } from "@/lib/auth-client";
 import { dashboardForRole } from "@/lib/auth-routing";
 import { cn } from "@/lib/utils";
 import { Container } from "@/components/layout/container";
+import { UserAvatar } from "@/components/layout/user-avatar";
 import { Button } from "@/components/ui/button";
 
 const NAV_LINKS = [
@@ -34,23 +34,6 @@ function Logo() {
     );
 }
 
-function UserInitials({ name }: { name: string }) {
-    const initials = name
-        .split(" ")
-        .map((part) => part[0])
-        .slice(0, 2)
-        .join("")
-        .toUpperCase();
-    return (
-        <span
-            aria-hidden="true"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground"
-        >
-            {initials || "?"}
-        </span>
-    );
-}
-
 export function Navbar() {
     const pathname = usePathname();
     const router = useRouter();
@@ -66,18 +49,7 @@ export function Navbar() {
               ? "/dashboard/manager/profile"
               : "/dashboard/customer/profile";
 
-    // Avatar: only render http(s) image URLs; fall back to initials when the
-    // URL is missing/invalid or fails to load (e.g. an expired Google photo).
-    const [brokenAvatarSrc, setBrokenAvatarSrc] = useState<string | null>(null);
-    const avatarSrc = (() => {
-        if (!user?.image || brokenAvatarSrc === user.image) return null;
-        try {
-            const url = new URL(user.image);
-            return url.protocol === "http:" || url.protocol === "https:" ? user.image : null;
-        } catch {
-            return null;
-        }
-    })();
+
 
     async function handleLogout() {
         setIsMobileOpen(false);
@@ -117,18 +89,7 @@ export function Navbar() {
                                     aria-label="Account menu"
                                     className="flex items-center gap-2 rounded-full outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
                                 >
-                                    {avatarSrc ? (
-                                        <Image
-                                            src={avatarSrc}
-                                            alt=""
-                                            width={36}
-                                            height={36}
-                                            className="h-9 w-9 rounded-full object-cover"
-                                            onError={() => setBrokenAvatarSrc(user.image ?? null)}
-                                        />
-                                    ) : (
-                                        <UserInitials name={user.name} />
-                                    )}
+                                    <UserAvatar name={user.name} image={user.image} size={36} />
                                 </Menu.Trigger>
                                 <Menu.Portal>
                                     <Menu.Positioner sideOffset={8} align="end">
