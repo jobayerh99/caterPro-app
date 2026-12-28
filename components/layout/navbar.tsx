@@ -26,7 +26,7 @@ function Logo() {
                 "CaterPro Luxury Catering Logo.png", preserved in place).
                 Public files are served from the root — never via /public. */}
             <Image
-                src="/public/images/CaterPro Luxury Catering Logo.png"
+                src="/images/CaterPro Luxury Catering Logo.png"
                 alt="CaterPro"
                 width={1536}
                 height={1024}
