@@ -13,7 +13,10 @@ const authBaseURL = process.env.BETTER_AUTH_URL?.replace(/\/+$/, "");
 
 export const auth = betterAuth({
     baseURL: process.env.BETTER_AUTH_URL,
-    trustedOrigins: authBaseURL ? [authBaseURL] : [],
+    trustedOrigins: [
+        "http://localhost:3000",
+        "https://cater-pro-app.vercel.app",
+    ],
     emailAndPassword: {
         enabled: true,
         // Password length policy enforced by Better Auth on sign-up/sign-in.
