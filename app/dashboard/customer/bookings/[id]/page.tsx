@@ -1,7 +1,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
-import Image from "next/image";
+
 import { useRouter } from "next/navigation";
 import { cancelBooking, getBookingById } from "@/lib/api/booking";
 import { createCheckoutSession, getBookingPaymentStatus, syncBookingPayment } from "@/lib/api/payment";
@@ -15,6 +15,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { BookingStatusBadge, PaymentStatusBadge } from "@/components/bookings/status-badge";
 import { toast } from "sonner";
+import { PackageImage } from "@/components/packages/package-image";
+import { BookingReviewForm } from "@/components/bookings/review-form";
 import { ErrorState, LoadingState } from "@/components/states/feedback-states";
 
 function formatDate(value: string) {
@@ -143,17 +145,14 @@ export default function CustomerBookingDetailsPage({ params }: { params: Promise
                         <Card>
                             <CardContent className="flex flex-wrap items-start justify-between gap-4 p-6">
                                 <div className="flex items-center gap-4">
-                                    {booking.packageSnapshot.image && (
-                                        <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-secondary">
-                                            <Image
-                                                src={booking.packageSnapshot.image}
-                                                alt=""
-                                                fill
-                                                className="object-cover"
-                                                unoptimized
-                                            />
-                                        </div>
-                                    )}
+                                    <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-secondary">
+                                        <PackageImage
+                                            src={booking.packageSnapshot.image}
+                                            alt=""
+                                            categoryName={booking.packageSnapshot.categoryName}
+                                            sizes="112px"
+                                        />
+                                    </div>
                                     <div>
                                         <h2 className="font-heading text-xl font-semibold">
                                             {booking.packageSnapshot.name}
@@ -261,6 +260,8 @@ export default function CustomerBookingDetailsPage({ params }: { params: Promise
                                 </CardContent>
                             </Card>
                         )}
+
+                        {booking.status === "completed" && <BookingReviewForm bookingId={booking._id} />}
 
                         {booking.status === "pending" && (
                             <div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import { PackageImage } from "@/components/packages/package-image";
 import Link from "next/link";
 import { getCustomerDashboard } from "@/lib/api/dashboard";
 import { getMyPayments } from "@/lib/api/payment";
@@ -93,11 +93,14 @@ export default function CustomerOverviewPage() {
                                 key={booking._id}
                                 className="flex flex-wrap items-center gap-4 rounded-xl border border-border p-3"
                             >
-                                {booking.packageSnapshot.image && (
-                                    <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-secondary">
-                                        <Image src={booking.packageSnapshot.image} alt="" fill className="object-cover" unoptimized />
-                                    </div>
-                                )}
+                                <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-secondary">
+                                    <PackageImage
+                                        src={booking.packageSnapshot.image}
+                                        alt=""
+                                        categoryName={booking.packageSnapshot.categoryName}
+                                        sizes="80px"
+                                    />
+                                </div>
                                 <div className="min-w-0 flex-1">
                                     <p className="truncate font-semibold">{booking.packageSnapshot.name}</p>
                                     <p className="text-sm text-muted-foreground">

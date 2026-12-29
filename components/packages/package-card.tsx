@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { PackageImage } from "@/components/packages/package-image";
 import type { PublicPackage } from "@/lib/type/package";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,19 +10,13 @@ export function PackageCard({ pkg }: { pkg: PublicPackage }) {
     return (
         <Card className="group flex h-full flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-md">
             <div className="relative aspect-[16/10] overflow-hidden bg-secondary">
-                {pkg.image ? (
-                    <Image
-                        src={pkg.image}
-                        alt={pkg.name}
-                        fill
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
-                        unoptimized
-                    />
-                ) : (
-                    <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                        No image
-                    </div>
-                )}
+                <PackageImage
+                    src={pkg.image}
+                    alt={pkg.name}
+                    categoryName={pkg.categoryName}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                />
                 {pkg.categoryName && (
                     <Badge variant="gold" className="absolute top-3 left-3">
                         {pkg.categoryName}

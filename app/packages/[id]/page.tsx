@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPackageById } from "@/lib/api/package";
@@ -7,6 +6,9 @@ import { Container } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PackageImage } from "@/components/packages/package-image";
+import { PackageReviews } from "@/components/packages/package-reviews";
+import { UserAvatar } from "@/components/layout/user-avatar";
 import { ErrorState } from "@/components/states/feedback-states";
 
 /** Server-rendered public package details with 60s revalidation. */
@@ -56,11 +58,15 @@ export default async function PackageDetailsPage({
                     <p className="max-w-3xl leading-relaxed text-muted-foreground">{pkg.description}</p>
                 </div>
 
-                {pkg.image && (
-                    <div className="relative aspect-[16/9] overflow-hidden rounded-3xl bg-secondary">
-                        <Image src={pkg.image} alt={pkg.name} fill className="object-cover" unoptimized priority />
-                    </div>
-                )}
+                <div className="relative aspect-[16/9] overflow-hidden rounded-3xl bg-secondary">
+                    <PackageImage
+                        src={pkg.image}
+                        alt={pkg.name}
+                        categoryName={pkg.categoryName}
+                        sizes="(max-width: 1024px) 100vw, 1200px"
+                        priority
+                    />
+                </div>
 
                 <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
                     <div className="flex flex-col gap-6">
@@ -76,7 +82,7 @@ export default async function PackageDetailsPage({
                                         <div key={index} className="flex gap-4">
                                             {item.image && (
                                                 <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-secondary">
-                                                    <Image src={item.image} alt={item.name} fill className="object-cover" unoptimized />
+                                                    <PackageImage src={item.image} alt={item.name} sizes="96px" />
                                                 </div>
                                             )}
                                             <div className="flex flex-col gap-1">
@@ -102,6 +108,8 @@ export default async function PackageDetailsPage({
                                 </CardContent>
                             </Card>
                         )}
+
+                        <PackageReviews packageId={pkg._id} />
                     </div>
 
                     <aside className="flex flex-col gap-4">
@@ -118,23 +126,7 @@ export default async function PackageDetailsPage({
                                 </div>
 
                                 <div className="flex items-center gap-3 border-t border-border pt-4">
-                                    {pkg.manager.image ? (
-                                        <Image
-                                            src={pkg.manager.image}
-                                            alt=""
-                                            width={40}
-                                            height={40}
-                                            className="h-10 w-10 rounded-full object-cover"
-                                            unoptimized
-                                        />
-                                    ) : (
-                                        <span
-                                            aria-hidden="true"
-                                            className="flex h-10 w-10 items-center justify-center rounded-full bg-accent font-heading font-semibold text-accent-foreground"
-                                        >
-                                            {pkg.manager.name?.[0] ?? "C"}
-                                        </span>
-                                    )}
+                                    <UserAvatar name={pkg.manager.name} image={pkg.manager.image} size={40} />
                                     <div>
                                         <p className="text-sm font-semibold">{pkg.manager.name}</p>
                                         <p className="text-xs text-muted-foreground">Catering Manager</p>

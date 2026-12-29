@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import { PackageImage } from "@/components/packages/package-image";
 import Link from "next/link";
 import { getMyBookings } from "@/lib/api/booking";
 import { BOOKING_STATUSES, BOOKING_STATUS_LABELS, type Booking, type BookingStatus } from "@/lib/type/booking";
@@ -108,11 +108,14 @@ export default function MyBookingsPage() {
                         {bookings.map((booking) => (
                             <Card key={booking._id}>
                                 <CardContent className="flex flex-wrap items-center gap-4 p-4">
-                                    {booking.packageSnapshot.image && (
-                                        <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-secondary">
-                                            <Image src={booking.packageSnapshot.image} alt="" fill className="object-cover" unoptimized />
-                                        </div>
-                                    )}
+                                    <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-secondary">
+                                        <PackageImage
+                                            src={booking.packageSnapshot.image}
+                                            alt=""
+                                            categoryName={booking.packageSnapshot.categoryName}
+                                            sizes="96px"
+                                        />
+                                    </div>
                                     <div className="min-w-0 flex-1">
                                         <p className="truncate font-heading text-lg font-semibold">
                                             {booking.packageSnapshot.name}

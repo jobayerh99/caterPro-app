@@ -11,7 +11,13 @@
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000").replace(/\/+$/, "");
 const AUTH_BASE_URL = process.env.BETTER_AUTH_URL?.replace(/\/+$/, "");
 
-async function getJwtToken(): Promise<string | null> {
+// In-flight token fetches are shared so parallel dashboard calls (and the
+// retry below) issue one /api/auth/token request instead of one per call.
+// Nothing is cached after settlement, so logout/session changes are always
+// picked up by the next request.
+let tokenInFlight: Promise<string | null> | null = null;
+
+async function fetchJwtTokenWithRetry(): Promise<string | null> {
     // One retry on network failure: a single transient token-endpoint hiccup
     // should not turn every dashboard API call into a 401. HTTP-level results
     // (e.g. guest 401) are not retried.
@@ -28,6 +34,15 @@ async function getJwtToken(): Promise<string | null> {
         }
     }
     return null;
+}
+
+function getJwtToken(): Promise<string | null> {
+    if (!tokenInFlight) {
+        tokenInFlight = fetchJwtTokenWithRetry().finally(() => {
+            tokenInFlight = null;
+        });
+    }
+    return tokenInFlight;
 }
 
 type ApiRequestInit = RequestInit & { next?: { revalidate?: number } };

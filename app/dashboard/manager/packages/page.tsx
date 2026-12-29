@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
+import { PackageImage } from "@/components/packages/package-image";
 import Link from "next/link";
 import { deletePackage, getOwnPackages } from "@/lib/api/package";
 import type { CateringPackage } from "@/lib/type/package";
@@ -111,13 +111,12 @@ export default function ManagerPackagesPage() {
                     {packages.map((pkg) => (
                         <Card key={pkg._id} className="flex flex-col overflow-hidden transition-shadow hover:shadow-md">
                             <div className="relative aspect-[16/10] bg-secondary">
-                                {pkg.image ? (
-                                    <Image src={pkg.image} alt={pkg.name} fill className="object-cover" unoptimized />
-                                ) : (
-                                    <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                                        No image
-                                    </div>
-                                )}
+                                <PackageImage
+                                    src={pkg.image}
+                                    alt={pkg.name}
+                                    categoryName={pkg.categoryName}
+                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                                />
                                 <Badge variant={pkg.isAvailable ? "gold" : "secondary"} className="absolute top-3 right-3">
                                     {pkg.isAvailable ? "Available" : "Unavailable"}
                                 </Badge>
