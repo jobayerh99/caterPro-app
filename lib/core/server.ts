@@ -1,15 +1,34 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { auth, resetAuthClient } from "@/lib/auth";
 import { headers } from "next/headers";
 
-export const getSession = async () => {
-    const session = await auth.api.getSession({
-        headers: await headers(),
-    });
+// Transient Mongo failures (selection timeout on a cold/frozen serverless
+// instance, network blips, closed topology) must not crash every dashboard
+// layout: reset the auth Mongo client once and retry getSession once.
+// Genuine auth outcomes (null session, wrong role) are NOT errors here and
+// keep flowing to the redirects below. Production logs showed
+// MongoTopologyClosedError permanently wedging warm instances — with the
+// old client replaced, the retry runs on a fresh topology.
+const TRANSIENT_MONGO_ERROR =
+    /MongoTopologyClosedError|MongoServerSelectionError|MongoNetworkError|Topology is closed|Server selection timed out|ECONNRESET|ETIMEDOUT|connection.*closed/i;
 
-    return session;
+export const getSession = async () => {
+    const requestHeaders = await headers();
+    try {
+        return await auth.api.getSession({
+            headers: requestHeaders,
+        });
+    } catch (error) {
+        const text = `${(error as { name?: string })?.name ?? ""} ${(error as { message?: string })?.message ?? ""}`;
+        if (!TRANSIENT_MONGO_ERROR.test(text)) throw error;
+        console.error("Session lookup hit a transient Mongo failure; resetting auth client and retrying once:", text.slice(0, 200));
+        await resetAuthClient().catch(() => undefined);
+        return await auth.api.getSession({
+            headers: requestHeaders,
+        });
+    }
 };
 
 /**

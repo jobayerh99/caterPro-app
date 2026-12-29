@@ -3,15 +3,36 @@ import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 // Prefer the env-configured URI; fall back to local MongoDB for development.
-const client = new MongoClient(
-    process.env.BETTER_AUTH_DB_URI || "mongodb://localhost:27017/caterProdb"
-);
-const db = client.db('caterProdb');
+//
+// Serverless resilience: short server-selection/socket timeouts fail fast
+// (recoverable MongoServerSelectionError on the next request) instead of
+// hanging 30s and leaving this instance's topology permanently CLOSED — the
+// production dashboard failure observed in Vercel logs (MongoTopologyClosedError
+// on every dashboard layout). `auth` is a delegating facade over a replaceable
+// active instance so lib/core/server.ts can reset a dead client and retry
+// getSession within the same warm instance.
+function createMongoClient() {
+    return new MongoClient(
+        process.env.BETTER_AUTH_DB_URI || "mongodb://localhost:27017/caterProdb",
+        {
+            serverSelectionTimeoutMS: 5000,
+            connectTimeoutMS: 5000,
+            socketTimeoutMS: 15000,
+            maxPoolSize: 5,
+        }
+    );
+}
 
 // Shared origin used as JWT issuer/audience so the Express backend can pin both claims.
 const authBaseURL = process.env.BETTER_AUTH_URL?.replace(/\/+$/, "");
 
-export const auth = betterAuth({
+let activeClient = createMongoClient();
+let activeAuth = buildAuth(activeClient);
+let resetInFlight: Promise<void> | null = null;
+
+function buildAuth(client: MongoClient) {
+    const db = client.db("caterProdb");
+    return betterAuth({
     baseURL: process.env.BETTER_AUTH_URL,
     trustedOrigins: [
         "http://localhost:3000",
@@ -92,4 +113,43 @@ export const auth = betterAuth({
     database: mongodbAdapter(db, {
         client,
     }),
+    });
+}
+
+// Delegating facade: every property access resolves against the CURRENT
+// active auth instance, so resetAuthClient() swaps take effect everywhere
+// (including the Next route handler created from this export).
+export const auth = new Proxy({} as ReturnType<typeof buildAuth>, {
+    // `in` must delegate too: toNextJsHandler branches on `"handler" in auth`.
+    has(_target, prop) {
+        return Reflect.has(activeAuth as object, prop);
+    },
+    get(_target, prop) {
+        const value = Reflect.get(activeAuth as object, prop, activeAuth);
+        return typeof value === "function" ? value.bind(activeAuth) : value;
+    },
+    set(_target, prop, value) {
+        Reflect.set(activeAuth as object, prop, value);
+        return true;
+    },
 });
+
+/**
+ * Replace the Mongo client + auth instance after a terminal topology
+ * failure. Concurrent callers share one reset; the old client is closed
+ * best-effort. Sessions themselves live in MongoDB/session cookies, so a
+ * reset does not sign anyone out.
+ */
+export function resetAuthClient(): Promise<void> {
+    if (!resetInFlight) {
+        resetInFlight = (async () => {
+            const oldClient = activeClient;
+            activeClient = createMongoClient();
+            activeAuth = buildAuth(activeClient);
+            await oldClient.close(true).catch(() => undefined);
+        })().finally(() => {
+            resetInFlight = null;
+        });
+    }
+    return resetInFlight;
+}
