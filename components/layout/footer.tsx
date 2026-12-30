@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,24 @@ const QUICK_LINKS = [
     { label: "About Us", href: "/about" },
     { label: "Contact", href: "/contact" },
 ];
+
+function Logo() {
+    return (
+        <Link href="/" className="flex shrink-0 items-center" aria-label="CaterPro home">
+            {/* Full wordmark asset (transparent-background copy of the original
+            "CaterPro Luxury Catering Logo.png", preserved in place).
+            Public files are served from the root — never via /public. */}
+            <Image
+                src="/images/CaterPro Luxury Catering Logo.png"
+                alt="CaterPro"
+                width={1536}
+                height={1024}
+                priority
+                className="h-11 w-auto object-contain sm:h-12"
+            />
+        </Link>
+    );
+}
 
 export function Footer() {
     const [email, setEmail] = useState("");
@@ -29,17 +48,7 @@ export function Footer() {
             <Container className="py-12">
                 <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
                     <div className="flex flex-col gap-3">
-                        <Link href="/" className="flex items-center gap-2.5" aria-label="CaterPro home">
-                            <span
-                                aria-hidden="true"
-                                className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground"
-                            >
-                                C
-                            </span>
-                            <span className="font-heading text-xl font-semibold">
-                                Cater<span className="text-accent">Pro</span>
-                            </span>
-                        </Link>
+                        < Logo />
                         <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
                             A catering service management platform connecting customers with
                             authorized catering managers for events of every size.
