@@ -68,6 +68,15 @@ const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif
  * The ImgBB key never reaches the browser. Throws on validation/upload
  * failure so a package is never saved with a broken image state.
  */
+function fileToDataUrl(file: File): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error("Could not read the selected image."));
+        reader.readAsDataURL(file);
+    });
+}
+
 export async function uploadPackageImage(file: File): Promise<string> {
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
         throw new Error("Please choose a JPEG, PNG, WebP, or GIF image.");
@@ -76,14 +85,34 @@ export async function uploadPackageImage(file: File): Promise<string> {
         throw new Error("Image must be 10 MB or smaller.");
     }
 
-    const image = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = () => reject(new Error("Could not read the selected image."));
-        reader.readAsDataURL(file);
-    });
+    const image = await fileToDataUrl(file);
 
     const result = await apiRequest<{ url: string }>("/uploads/image", {
+        method: "POST",
+        body: JSON.stringify({ image, name: file.name }),
+    });
+    return result.url;
+}
+
+const SIGNUP_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const SIGNUP_ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+/**
+ * Pre-authentication signup photo upload via the narrow public backend
+ * endpoint (ImgBB key stays server-side). Stricter than package uploads:
+ * JPEG/PNG/WebP only, 5 MB max. Returns the permanent hosted URL.
+ */
+export async function uploadSignupImage(file: File): Promise<string> {
+    if (!SIGNUP_ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        throw new Error("Please choose a JPEG, PNG, or WebP image.");
+    }
+    if (file.size > SIGNUP_MAX_IMAGE_BYTES) {
+        throw new Error("Profile photo must be 5 MB or smaller.");
+    }
+
+    const image = await fileToDataUrl(file);
+
+    const result = await apiRequest<{ url: string }>("/uploads/signup-image", {
         method: "POST",
         body: JSON.stringify({ image, name: file.name }),
     });

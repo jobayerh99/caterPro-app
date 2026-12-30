@@ -36,7 +36,7 @@ export default function RootLayout({
           <Footer />
           <Chatbot />
           {/* Single global toaster for the whole app (public + dashboard routes) */}
-          <Toaster position="top-center" richColors closeButton />
+          <Toaster position="bottom-left" richColors closeButton />
         </ThemeProvider>
       </body>
     </html>
